@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bourntec - Employee Check-In System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-checkin {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-checkin:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-checkout {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-checkout:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-login {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-login:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-logout {
+            width: 100%;
+            background: #6b7280;
+            color: white;
+            margin-top: 15px;
+        }
+
+        .btn-logout:hover {
+            background: #4b5563;
+        }
+
+        .status-card {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .status-label {
+            color: #666;
+        }
+
+        .status-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .location-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .location-status.verified {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .location-status.unverified {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .location-status.checking {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .history {
+            margin-top: 25px;
+        }
+
+        .history h3 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .history-item {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .history-time {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .history-action {
+            color: #333;
+            margin-top: 4px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="loginScreen">
+            <div class="header">
+                <h1>🏢 Bourntec</h1>
+                <p>Employee Check-In System</p>
+            </div>
+
+            <div id="loginAlert" class="alert alert-error hidden"></div>
+
+            <div class="form-group">
+                <label for="employeeId">Employee ID</label>
+                <input type="text" id="employeeId" placeholder="Enter your employee ID" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password">
+            </div>
+
+            <button class="btn-login" onclick="login()">Login</button>
+
+            <div style="margin-top: 20px; padding: 15px; background: #f9fafb; border-radius: 8px; font-size: 12px; color: #666;">
+                <strong>Demo Credentials:</strong><br>
+                Employee ID: EMP001 to EMP008<br>
+                Password: password123<br><br>
+                <button onclick="clearAllData()" style="padding: 8px 12px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 11px; margin-top: 5px;">Clear All Data (Testing Only)</button>
+            </div>
+        </div>
+
+        <!-- Main App Screen -->
+        <div id="appScreen" class="hidden">
+            <div class="header">
+                <h1>🏢 Bourntec</h1>
+                <p id="employeeName">Welcome, Employee</p>
+            </div>
+
+            <div id="appAlert" class="alert hidden"></div>
+
+            <div id="locationStatus" class="location-status checking">
+                <div class="status-dot"></div>
+                <span>Checking location...</span>
+            </div>
+
+            <div class="status-card">
+                <div class="status-row">
+                    <span class="status-label">Status:</span>
+                    <span class="status-value" id="currentStatus">Checked Out</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">Today's Hours:</span>
+                    <span class="status-value" id="todayHours">0h 0m</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">Last Action:</span>
+                    <span class="status-value" id="lastAction">None</span>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-checkin" onclick="checkIn()">Check In</button>
+                <button class="btn-checkout" onclick="checkOut()">Check Out</button>
+            </div>
+
+            <div class="history">
+                <h3>Today's Activity</h3>
+                <div id="historyList">
+                    <div style="color: #999; text-align: center; padding: 20px; font-size: 14px;">
+                        No activity yet today
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - Bourntec Office Location
+        const OFFICE_LOCATION = {
+            latitude: 42.042851962689866,  // Bourntec office latitude
+            longitude: -88.03820983621961, // Bourntec office longitude
+            radius: 100 // Radius in meters (100m = ~328 feet)
+        };
+
+        // Bourntec Employees
+        const employees = {
+            'EMP001': { id: 'EMP001', name: 'Shivasaikumar', password: 'password123' },
+            'EMP002': { id: 'EMP002', name: 'Samarth', password: 'password123' },
+            'EMP003': { id: 'EMP003', name: 'Sai Prakash', password: 'password123' },
+            'EMP004': { id: 'EMP004', name: 'Dhanyu', password: 'password123' },
+            'EMP005': { id: 'EMP005', name: 'Shashank', password: 'password123' },
+            'EMP006': { id: 'EMP006', name: 'Anish', password: 'password123' },
+            'EMP007': { id: 'EMP007', name: 'Subhasis', password: 'password123' },
+            'EMP008': { id: 'EMP008', name: 'Avi', password: 'password123' }
+        };
+
+        // State management
+        let currentUser = null;
+        let currentSession = null;
+        let userLocation = null;
+        let todayActivities = [];
+        
+        // Device and session management
+        let deviceId = localStorage.getItem('deviceId');
+        if (!deviceId) {
+            deviceId = 'device_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('deviceId', deviceId);
+        }
+        
+        // Active sessions storage (simulates server-side session management)
+        function getActiveSessions() {
+            const sessions = localStorage.getItem('activeSessions');
+            return sessions ? JSON.parse(sessions) : {};
+        }
+        
+        function setActiveSessions(sessions) {
+            localStorage.setItem('activeSessions', JSON.stringify(sessions));
+        }
+        
+        function getEmployeeDevice(empId) {
+            const devices = localStorage.getItem('employeeDevices');
+            return devices ? JSON.parse(devices)[empId] : null;
+        }
+        
+        function setEmployeeDevice(empId, devId) {
+            const devices = localStorage.getItem('employeeDevices');
+            const deviceMap = devices ? JSON.parse(devices) : {};
+            deviceMap[empId] = devId;
+            localStorage.setItem('employeeDevices', JSON.stringify(deviceMap));
+        }
+
+        // Initialize app
+        window.onload = function() {
+            checkExistingSession();
+            getCurrentLocation();
+        };
+
+        // Check for existing session
+        function checkExistingSession() {
+            const session = localStorage.getItem('checkInSession');
+            if (session) {
+                const sessionData = JSON.parse(session);
+                const sessionDate = new Date(sessionData.date).toDateString();
+                const today = new Date().toDateString();
+                
+                if (sessionDate === today) {
+                    // Verify this device is still bound to this employee
+                    const assignedDevice = getEmployeeDevice(sessionData.user.id);
+                    if (assignedDevice !== deviceId) {
+                        // Device mismatch - clear session
+                        localStorage.removeItem('checkInSession');
+                        return;
+                    }
+                    
+                    currentUser = sessionData.user;
+                    currentSession = sessionData.currentSession;
+                    todayActivities = sessionData.activities || [];
+                    
+                    // Restore active session
+                    const activeSessions = getActiveSessions();
+                    activeSessions[currentUser.id] = {
+                        deviceId: deviceId,
+                        loginTime: sessionData.date
+                    };
+                    setActiveSessions(activeSessions);
+                    
+                    showAppScreen();
+                }
+            }
+        }
+
+        // Get current location
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = {
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude
+                        };
+                        updateLocationStatus();
+                    },
+                    (error) => {
+                        console.error('Location error:', error);
+                        updateLocationStatus(false);
+                    }
+                );
+            } else {
+                updateLocationStatus(false);
+            }
+        }
+
+        // Calculate distance between two coordinates
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371e3; // Earth's radius in meters
+            const φ1 = lat1 * Math.PI / 180;
+            const φ2 = lat2 * Math.PI / 180;
+            const Δφ = (lat2 - lat1) * Math.PI / 180;
+            const Δλ = (lon2 - lon1) * Math.PI / 180;
+
+            const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                      Math.cos(φ1) * Math.cos(φ2) *
+                      Math.sin(Δλ/2) * Math.sin(Δλ/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+            return R * c; // Distance in meters
+        }
+
+        // Check if user is in office
+        function isInOffice() {
+            if (!userLocation) return false;
+            
+            const distance = calculateDistance(
+                userLocation.latitude,
+                userLocation.longitude,
+                OFFICE_LOCATION.latitude,
+                OFFICE_LOCATION.longitude
+            );
+
+            return distance <= OFFICE_LOCATION.radius;
+        }
+
+        // Update location status display
+        function updateLocationStatus(hasLocation = true) {
+            const statusEl = document.getElementById('locationStatus');
+            
+            if (!hasLocation || !userLocation) {
+                statusEl.className = 'location-status unverified';
+                statusEl.innerHTML = '<div class="status-dot"></div><span>⚠️ Location unavailable - Please enable location services</span>';
+                return;
+            }
+
+            if (isInOffice()) {
+                statusEl.className = 'location-status verified';
+                statusEl.innerHTML = '<div class="status-dot"></div><span>✓ You are in the office</span>';
+            } else {
+                statusEl.className = 'location-status unverified';
+                statusEl.innerHTML = '<div class="status-dot"></div><span>✗ You are not in the office</span>';
+            }
+        }
+
+        // Login function
+        function login() {
+            const empId = document.getElementById('employeeId').value.trim().toUpperCase();
+            const password = document.getElementById('password').value;
+
+            if (!empId || !password) {
+                showAlert('loginAlert', 'Please enter both Employee ID and Password', 'error');
+                return;
+            }
+
+            const employee = employees[empId];
+            if (!employee || employee.password !== password) {
+                showAlert('loginAlert', 'Invalid credentials', 'error');
+                return;
+            }
+
+            // Check if this employee is already logged in on another device
+            const activeSessions = getActiveSessions();
+            const existingSession = activeSessions[empId];
+            
+            if (existingSession && existingSession.deviceId !== deviceId) {
+                showAlert('loginAlert', 'This account is already logged in on another device. Please logout from the other device first.', 'error');
+                return;
+            }
+
+            // Check if this employee has been assigned to a different device
+            const assignedDevice = getEmployeeDevice(empId);
+            if (assignedDevice && assignedDevice !== deviceId) {
+                showAlert('loginAlert', 'This account is registered to another device. Each employee can only use one device. Contact your administrator if you need to change devices.', 'error');
+                return;
+            }
+
+            // First time login - bind this device to this employee
+            if (!assignedDevice) {
+                setEmployeeDevice(empId, deviceId);
+            }
+
+            // Create active session
+            activeSessions[empId] = {
+                deviceId: deviceId,
+                loginTime: new Date().toISOString()
+            };
+            setActiveSessions(activeSessions);
+
+            currentUser = employee;
+            todayActivities = [];
+            saveSession();
+            showAppScreen();
+        }
+
+        // Show app screen
+        function showAppScreen() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appScreen').classList.remove('hidden');
+            document.getElementById('employeeName').textContent = `Welcome, ${currentUser.name}`;
+            updateLocationStatus();
+            updateDisplay();
+        }
+
+        // Check in
+        function checkIn() {
+            getCurrentLocation();
+            
+            if (!userLocation) {
+                showAlert('appAlert', 'Cannot check in: Location unavailable', 'error');
+                return;
+            }
+
+            if (!isInOffice()) {
+                showAlert('appAlert', 'Cannot check in: You must be in the office', 'error');
+                return;
+            }
+
+            if (currentSession && currentSession.checkIn && !currentSession.checkOut) {
+                showAlert('appAlert', 'You are already checked in', 'error');
+                return;
+            }
+
+            const now = new Date();
+            currentSession = {
+                checkIn: now.toISOString(),
+                checkOut: null,
+                location: { ...userLocation }
+            };
+
+            todayActivities.push({
+                type: 'check-in',
+                time: now.toISOString(),
+                location: { ...userLocation }
+            });
+
+            saveSession();
+            updateDisplay();
+            showAlert('appAlert', 'Good Morning! Successfully checked in.', 'success');
+        }
+
+        // Check out
+        function checkOut() {
+            if (!currentSession || !currentSession.checkIn || currentSession.checkOut) {
+                showAlert('appAlert', 'You must check in first', 'error');
+                return;
+            }
+
+            const now = new Date();
+            currentSession.checkOut = now.toISOString();
+
+            todayActivities.push({
+                type: 'check-out',
+                time: now.toISOString(),
+                location: userLocation ? { ...userLocation } : null
+            });
+
+            saveSession();
+            updateDisplay();
+            showAlert('appAlert', 'Have a nice day! Successfully checked out.', 'success');
+        }
+
+        // Update display
+        function updateDisplay() {
+            // Update status
+            const statusEl = document.getElementById('currentStatus');
+            if (currentSession && currentSession.checkIn && !currentSession.checkOut) {
+                statusEl.textContent = 'Checked In';
+                statusEl.style.color = '#10b981';
+            } else {
+                statusEl.textContent = 'Checked Out';
+                statusEl.style.color = '#ef4444';
+            }
+
+            // Update today's hours
+            let totalMinutes = 0;
+            for (let i = 0; i < todayActivities.length; i += 2) {
+                if (todayActivities[i].type === 'check-in' && todayActivities[i + 1]?.type === 'check-out') {
+                    const checkIn = new Date(todayActivities[i].time);
+                    const checkOut = new Date(todayActivities[i + 1].time);
+                    totalMinutes += (checkOut - checkIn) / 1000 / 60;
+                }
+            }
+
+            // Add current session if checked in
+            if (currentSession && currentSession.checkIn && !currentSession.checkOut) {
+                const checkIn = new Date(currentSession.checkIn);
+                const now = new Date();
+                totalMinutes += (now - checkIn) / 1000 / 60;
+            }
+
+            const hours = Math.floor(totalMinutes / 60);
+            const minutes = Math.floor(totalMinutes % 60);
+            document.getElementById('todayHours').textContent = `${hours}h ${minutes}m`;
+
+            // Update last action
+            if (todayActivities.length > 0) {
+                const lastActivity = todayActivities[todayActivities.length - 1];
+                const time = new Date(lastActivity.time).toLocaleTimeString();
+                document.getElementById('lastAction').textContent = 
+                    `${lastActivity.type === 'check-in' ? 'Checked In' : 'Checked Out'} at ${time}`;
+            }
+
+            // Update history
+            const historyEl = document.getElementById('historyList');
+            if (todayActivities.length === 0) {
+                historyEl.innerHTML = '<div style="color: #999; text-align: center; padding: 20px; font-size: 14px;">No activity yet today</div>';
+            } else {
+                historyEl.innerHTML = todayActivities.map(activity => {
+                    const time = new Date(activity.time).toLocaleTimeString();
+                    return `
+                        <div class="history-item">
+                            <div class="history-time">${time}</div>
+                            <div class="history-action">
+                                ${activity.type === 'check-in' ? '✓ Checked In' : '✗ Checked Out'}
+                            </div>
+                        </div>
+                    `;
+                }).reverse().join('');
+            }
+        }
+
+        // Save session to localStorage
+        function saveSession() {
+            localStorage.setItem('checkInSession', JSON.stringify({
+                user: currentUser,
+                currentSession: currentSession,
+                activities: todayActivities,
+                date: new Date().toISOString()
+            }));
+        }
+
+        // Show alert
+        function showAlert(elementId, message, type) {
+            const alertEl = document.getElementById(elementId);
+            alertEl.textContent = message;
+            alertEl.className = `alert alert-${type}`;
+            alertEl.classList.remove('hidden');
+            
+            setTimeout(() => {
+                alertEl.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Logout
+        function logout() {
+            if (currentSession && currentSession.checkIn && !currentSession.checkOut) {
+                if (!confirm('You are still checked in. Are you sure you want to logout?')) {
+                    return;
+                }
+            }
+
+            // Remove active session
+            if (currentUser) {
+                const activeSessions = getActiveSessions();
+                delete activeSessions[currentUser.id];
+                setActiveSessions(activeSessions);
+            }
+
+            localStorage.removeItem('checkInSession');
+            currentUser = null;
+            currentSession = null;
+            todayActivities = [];
+            
+            document.getElementById('appScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('employeeId').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // Update time every minute
+        setInterval(() => {
+            if (currentUser && currentSession && currentSession.checkIn && !currentSession.checkOut) {
+                updateDisplay();
+            }
+        }, 60000);
+
+        // Clear all data function (for testing/troubleshooting)
+        function clearAllData() {
+            if (confirm('This will clear ALL data and logout all employees. Continue?')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
